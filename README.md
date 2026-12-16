@@ -1,28 +1,98 @@
-# Cow wisdom web server
+# Wisecow – Kubernetes Deployment with CI/CD and TLS
 
-## Prerequisites
+## Project Overview
 
+This project containerizes the Wisecow application and prepares it for deployment on Kubernetes.
+
+It includes:
+- Dockerfile for container image creation.
+- Kubernetes Deployment and Service manifests.
+- Kubernetes Ingress configuration with HTTPS/TLS.
+- GitHub Actions workflow for automated Docker image builds and publishing to GitHub Container Registry (GHCR).
+
+## Architecture
+
+1. Wisecow runs inside a Docker container.
+2. Kubernetes Deployment manages the application pod.
+3. Kubernetes Service exposes the application internally.
+4. Traefik Ingress routes external HTTPS traffic to the Service.
+5. GitHub Actions builds and publishes updated images to GHCR when changes are pushed to the main branch.
+
+## Project Structure
+
+```text
+wisecow/
+├── .github/
+│   └── workflows/
+│       └── docker-build.yml
+├── k8s/
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   └── ingress.yaml
+├── .dockerignore
+├── .gitattributes
+├── .gitignore
+├── Dockerfile
+├── README.md
+└── wisecow.sh
 ```
-sudo apt install fortune-mod cowsay -y
-```
 
-## How to use?
+## Docker Image
 
-1. Run `./wisecow.sh`
-2. Point the browser to server port (default 4499)
+The Dockerfile uses Ubuntu 24.04 and installs the application dependencies:
+- Bash
+- Fortune
+- Cowsay
+- Netcat OpenBSD
 
-## What to expect?
-![wisecow](https://github.com/nyrahul/wisecow/assets/9133227/8d6bfde3-4a5a-480e-8d55-3fef60300d98)
+The application runs as a non-root user.
 
-# Problem Statement
-Deploy the wisecow application as a k8s app
+## CI/CD Pipeline
 
-## Requirement
-1. Create Dockerfile for the image and corresponding k8s manifest to deploy in k8s env. The wisecow service should be exposed as k8s service.
-2. Github action for creating new image when changes are made to this repo
-3. [Challenge goal]: Enable secure TLS communication for the wisecow app.
+GitHub Actions automatically:
+1. Checks out the repository.
+2. Sets up Docker Buildx.
+3. Authenticates with GHCR using GitHub's GITHUB_TOKEN.
+4. Builds the Docker image.
+5. Publishes the `latest` and commit-specific image tags.
 
-## Expected Artifacts
-1. Github repo containing the app with corresponding dockerfile, k8s manifest, any other artifacts needed.
-2. Github repo with corresponding github action.
-3. Github repo should be kept private and the access should be enabled for following github IDs: nyrahul
+The workflow is located at `.github/workflows/docker-build.yml`.
+
+## Kubernetes Deployment
+
+Kubernetes manifests are located in the `k8s/` directory.
+
+- `deployment.yaml`: Defines the application Pod and security settings.
+- `service.yaml`: Exposes the application internally using ClusterIP.
+- `ingress.yaml`: Configures HTTP routing and TLS termination through Traefik.
+
+## HTTPS / TLS
+
+The Ingress configuration uses:
+- Hostname: `wisecow.local`
+- Ingress class: `traefik`
+- TLS Secret: `wisecow-tls`
+
+A TLS certificate must be provisioned in the Kubernetes cluster before HTTPS access is available.
+
+For local testing, a self-signed certificate may be used. For production, use a trusted certificate authority.
+
+## Deployment Prerequisites
+
+- Docker
+- Kubernetes cluster
+- kubectl
+- Traefik Ingress Controller
+- A GHCR image accessible to the Kubernetes cluster
+
+## Security
+
+- Container runs as a non-root user.
+- Privilege escalation is disabled.
+- Linux capabilities are dropped.
+- Kubernetes seccomp RuntimeDefault profile is enabled.
+- TLS private keys and certificates are excluded from Git using `.gitignore`.
+
+## Project Status
+
+Docker and Kubernetes configuration files and the CI/CD workflow have been prepared. Image building, cluster deployment, and end-to-end HTTPS validation require a working Docker Engine and Kubernetes cluster.
