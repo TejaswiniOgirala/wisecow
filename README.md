@@ -95,4 +95,21 @@ For local testing, a self-signed certificate may be used. For production, use a 
 
 ## Project Status
 
-Docker and Kubernetes configuration files and the CI/CD workflow have been prepared. Image building, cluster deployment, and end-to-end HTTPS validation require a working Docker Engine and Kubernetes cluster.
+The application has been successfully containerised, deployed, and tested on a local Kubernetes cluster.
+
+Completed:
+- Docker image built and published to GitHub Container Registry (GHCR).
+- GitHub Actions CI/CD workflow successfully builds and publishes images on pushes to the main branch.
+- Wisecow deployed successfully using a Kubernetes Deployment.
+- Kubernetes ClusterIP Service configured on port 4499.
+- Traefik Ingress configured for wisecow.local.
+- Self-signed TLS certificate issued using cert-manager.
+- HTTPS connectivity verified successfully with HTTP 200 OK.
+- Application response verified, including the ASCII cow and fortune output.
+
+Deployment validation:
+- Kubernetes pod: 1/1 Running.
+- TLS certificate: Ready.
+- HTTPS endpoint: Successfully tested through local port forwarding.
+
+Note: This is a local Kubernetes deployment using a self-signed certificate. The certificate is not publicly trusted.
